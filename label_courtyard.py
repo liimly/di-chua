@@ -1,0 +1,7 @@
+from pathlib import Path
+p=Path('dist/app.js');s=p.read_text(encoding='utf-8').replace("['yard','Quét sân']","['yard','Sân chùa']").replace("  for(const [id,label]of [['gate','Cổng chùa']", "  $('grounds-actions').append(el('span','grounds-dock-caption','ĐI ĐẾN'));\n  for(const [id,label]of [['gate','Cổng chùa']")
+s=s.replace("$('grounds-actions').hidden=!overview;", "$('grounds-actions').hidden=!overview;$('scene-action').textContent=overview?'Chỉ đường':'Hoạt động';")
+p.write_text(s,encoding='utf-8')
+p=Path('dist/world3d.js');s=p.read_text(encoding='utf-8').replace("const node=document.createElement('span');node.className='grounds-label';node.textContent=z.name;", "const node=document.createElement('button');node.type='button';node.className='grounds-label';node.textContent=z.name;node.setAttribute('aria-label','Đi đến '+z.name);node.onclick=()=>document.querySelector('#grounds-actions [data-place=\"'+z.id+'\"]')?.click();")
+p.write_text(s,encoding='utf-8')
+p=Path('dist/ui3d.css');s=p.read_text(encoding='utf-8')+'''\n.grounds-dock-caption{align-self:center;font-size:8px;letter-spacing:1px;color:#8b8e7b;padding:0 5px}.grounds-label{pointer-events:auto;cursor:pointer;min-height:28px}.grounds-label:hover{background:#e7eddd;border-color:#9eae8d}@media(max-width:760px){.grounds-dock-caption{grid-column:1/-1;grid-row:1;text-align:center;padding:2px}.grounds-place[data-place=temple]{grid-row:2}.courtyard-overview .arrival{bottom:198px}}\n''';p.write_text(s,encoding='utf-8')

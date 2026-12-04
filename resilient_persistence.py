@@ -1,0 +1,5 @@
+from pathlib import Path
+p=Path('dist/storage.js');s=p.read_text(encoding='utf-8').replace('body:data,keepalive:true','body:data,keepalive:new TextEncoder().encode(data).byteLength<60000');p.write_text(s,encoding='utf-8')
+p=Path('tests/persistence.test.cjs');s=p.read_text(encoding='utf-8').replace("fetch:(url,options)=>fetch(running.url+url,options),AbortController,setTimeout,clearTimeout", "fetch:(url,options={})=>fetch(running.url+url,{...options,headers:{...options.headers,Origin:running.url}}),AbortController,TextEncoder,setTimeout,clearTimeout")
+s=s.replace("assert.equal(C.load(context.TempleStorage.store).state.profile.name,s.profile.name);", "assert.equal(C.load(context.TempleStorage.store).state.profile.name,s.profile.name);context.localStorage.setItem=()=>{throw Error('blocked');};const recovered=C.load(context.TempleStorage.store).state;recovered.wishes[0].text='Vẫn lưu khi trình duyệt chặn';assert.equal(C.save(context.TempleStorage.store,recovered),true);await context.TempleStorage.flush();assert.equal((await(await fetch(running.url+'/api/save')).json()).wishes[0].text,'Vẫn lưu khi trình duyệt chặn');")
+p.write_text(s,encoding='utf-8')

@@ -1,0 +1,3 @@
+from pathlib import Path
+p=Path('dist/animation.html');s=p.read_text(encoding='utf-8').replace('Chu kỳ lạy Phật —','Động tác hành lễ —').replace('Cảnh 3D xem toàn bộ chu kỳ lạy Phật','Cảnh 3D xem các động tác hành lễ').replace('<header>Chánh điện An Nhiên<small>', '<header><span id="viewer-location">Chánh điện An Nhiên</span><small>');p.write_text(s,encoding='utf-8')
+p=Path('dist/motion-viewer.js');s=p.read_text(encoding='utf-8').replace('function setMode(value){mode=value;',"function setMode(value){document.getElementById('viewer-location').textContent=value==='bell'?'Gác chuông An Nhiên':'Chánh điện An Nhiên';mode=value;");p.write_text(s,encoding='utf-8')

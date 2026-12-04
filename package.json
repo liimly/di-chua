@@ -1,0 +1,1 @@
+{"name": "di-chua-online", "version": "3.1.0", "private": true, "description": "Một chút bình an — game thư giãn 3D ngoại tuyến tiếng Việt", "scripts": {"start": "node server.cjs", "test": "node --test tests/core.test.cjs tests/journey.test.cjs tests/poses.test.cjs tests/offerings.test.cjs tests/persistence.test.cjs tests/auth.test.cjs tests/presence.test.cjs"}}

@@ -1,0 +1,26 @@
+from pathlib import Path
+p=Path(__file__).parent
+f=p/'dist/app.js';s=f.read_text(encoding='utf-8')
+start=s.index('  function navigate(z)');end=s.index('\n  function visitZone',start)
+s=s[:start]+"  function navigate(z){if(playing)openArea(z.id);else toast('Hãy vào chùa để bắt đầu dạo bước.');}"+s[end:]
+s=s.replace("$('destinations').hidden=inside;","$('destinations').hidden=false;")
+s=s.replace("scene.pose='idle';}\n", "scene.pose='idle';scene.ritualKind=null;}\n",1)
+s=s.replace("scene.pose='prayer';view.classList.add('offering')", "scene.pose='prayer';scene.ritualKind='flowers';view.classList.add('offering')")
+s=s.replace("scene.pose='prayer';view.classList.add('lighting')", "scene.pose='prayer';scene.ritualKind='incense';view.classList.add('lighting')")
+s=s.replace("complete('incense');view.append", "scene.pose='idle';scene.ritualKind=null;complete('incense');view.append")
+s=s.replace("const status=el('div','gentle-card','Khi sẵn sàng", "document.body.classList.add('ritual-active');const status=el('div','gentle-card','Khi sẵn sàng")
+s=s.replace("const prompt=el('div','gentle-card','Điều tôi", "document.body.classList.add('ritual-active');const prompt=el('div','gentle-card','Điều tôi")
+s=s.replace("if(modalOpen)closeModal();path=C.route(scene.player,s,'hall');", "if(modalOpen)closeModal();sidebar(false,false);path=C.route(scene.player,s,'hall');")
+# Keep mobile drawer and accessibility state correct across orientation changes.
+s=s.replace("$('sidebar-settings').onclick=settings;", "$('sidebar-settings').onclick=settings;let mobileLayout=matchMedia('(max-width:760px)').matches;window.addEventListener('resize',()=>{const mobile=matchMedia('(max-width:760px)').matches;if(mobile!==mobileLayout){mobileLayout=mobile;sidebar(mobile?false:state.settings.sidebar!==false,false);}});")
+s=s.replace("$('sidebar-toggle').setAttribute('aria-expanded',String(sidebarOpen));}", "$('sidebar-toggle').setAttribute('aria-expanded',String(sidebarOpen));$('sidebar-toggle').textContent=sidebarOpen?'☰ Đóng menu':'☰ Menu';$('sidebar-shade').hidden=!(playing&&sidebarOpen&&matchMedia('(max-width:760px)').matches);}")
+f.write_text(s,encoding='utf-8')
+f=p/'dist/world.js';s=f.read_text(encoding='utf-8')
+s=s.replace("const female=scene.gender", "if(scene.pose==='prayer'&&!scene.reduced){const phase=Math.sin(Math.min(1,(performance.now()-(scene.poseAt||0))/2200)*Math.PI);g.translate(0,phase*4);g.rotate(-phase*.13);}\n      const female=scene.gender")
+s=s.replace("if(scene.pose==='sweep'){", "if(scene.pose==='prayer'&&scene.ritualKind==='flowers'){line([[0,-17],[0,-29]],'#79905e',2);for(let i=-1;i<=1;i++)lotus(i*6,-29-Math.abs(i)*3,.32,true);}\n      if(scene.pose==='prayer'&&scene.ritualKind==='incense'){line([[0,-19],[0,-38]],'#9c7150',1.6);ellipse(0,-39,1.5,1.5,'#d6935c');line([[0,-41],[Math.sin(t*3)*4,-49],[0,-55]],'#f9f5dba0',1.3);}\n      if(scene.pose==='sweep'){")
+s=s.replace("if(scene.playing&&focus)scene.scale=Math.max(scene.width/focus.w,scene.height/focus.h);", "if(scene.playing&&focus)scene.scale=Math.max(scene.width/focus.w,scene.height/focus.h);\n      const hallWide=scene.space==='hall'&&scene.width>=760&&!scene.ritual;if(hallWide)scene.scale=Math.min(scene.width/1500,scene.height/1160);")
+s=s.replace("ctx.save();ctx.scale(scene.scale,scene.scale);", "if(hallWide){scene.cam.x=(C.W-vw)/2;scene.cam.y=(C.H-vh)/2-35;}\n      ctx.fillStyle=scene.space==='hall'?'#d6d0b8':'#dfe5c7';ctx.fillRect(0,0,scene.width,scene.height);ctx.save();ctx.scale(scene.scale,scene.scale);")
+f.write_text(s,encoding='utf-8')
+f=p/'dist/style.css';s=f.read_text(encoding='utf-8');s+='\nbody.immersive .world-section{transition:left .25s}body.immersive .sweep-hud{top:85px}body.ritual-active .quiet-scene{display:none}body.ritual-active #modal textarea{min-height:80px}body.ritual-active #modal .gentle-card{margin:10px 0;padding:10px;font-size:14px}body.immersive .journey-panel{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}\n';f.write_text(s,encoding='utf-8')
+f=p/'package.json';s=f.read_text(encoding='utf-8').replace('1.2.0','1.3.0');f.write_text(s,encoding='utf-8')
+f=p/'tests/journey.test.cjs';s=f.read_text(encoding='utf-8').replace("assert.equal(h.ids.get('destinations').hidden,true);","assert.equal(h.ids.get('destinations').hidden,false);");f.write_text(s,encoding='utf-8')

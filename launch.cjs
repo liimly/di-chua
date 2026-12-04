@@ -1,0 +1,5 @@
+// Keep the same origin regardless of the extracted game folder.
+const {spawn}=require('node:child_process');const path=require('node:path');
+const url='http://127.0.0.1:4173';let storageProblem='';
+async function health(){try{const r=await fetch(url+'/api/health',{signal:AbortSignal.timeout(800)});const d=await r.json();if(d.storageWritable===false)storageProblem=d.error||'Máy chủ chưa ghi được dữ liệu game.';return r.ok&&d.app==='di-chua-online'&&d.version===require('./package.json').version&&d.storageWritable===true&&d.multiAccount===true&&d.courtyardPresence===true;}catch{return false;}}
+(async()=>{if(!await health()){spawn(process.execPath,[path.join(__dirname,'server.cjs')],{cwd:__dirname,stdio:'ignore',detached:true,windowsHide:true}).unref();let ready=false;for(let i=0;i<30;i++){if(await health()){ready=true;break;}await new Promise(r=>setTimeout(r,150));}if(!ready)throw Error(storageProblem||'Không mở được game. Cổng 4173 có thể đang được bản game cũ sử dụng. Hãy đóng máy chủ cũ rồi thử lại.');}spawn('cmd.exe',['/d','/c','start','',url],{stdio:'ignore',windowsHide:true}).unref();})().catch(e=>{console.error(e.message);process.exitCode=1;});
